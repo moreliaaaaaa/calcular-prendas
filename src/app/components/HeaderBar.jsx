@@ -1,7 +1,6 @@
 import { Header } from "@/widgets";
 
 export function HeaderBar({
-  activeView,
   activeTitle,
   displayName,
   installAvailable,
@@ -12,7 +11,6 @@ export function HeaderBar({
 }) {
   return (
     <Header
-      activeView={activeView}
       activeTitle={activeTitle}
       displayName={displayName}
       installAvailable={installAvailable}

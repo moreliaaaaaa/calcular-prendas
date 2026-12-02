@@ -9,16 +9,12 @@ import { useUserActivityHeartbeat } from "@/app/hooks/useUserActivityHeartbeat.j
 import { useTheme } from "@/shared";
 import {
   DEFAULT_SECTION_TITLES,
-  createFabricBlock,
-  createFabricPurchase,
   createOperation,
   createSection,
-  fabricPurchaseDisplayName,
 } from "@/shared/lib/store.js";
 
 export function useAppController() {
   const [theme, setTheme] = useTheme();
-  const [activeView, setActiveView] = useState("garments");
   const [menuOpen, setMenuOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const { toast, showToast } = useToast();
@@ -66,11 +62,9 @@ export function useAppController() {
 
   const actions = useCalculatorActions({
     active,
-    activeView,
     saveState,
     showToast,
     state,
-    setActiveView,
     setMenuOpen,
     user,
   });
@@ -78,33 +72,10 @@ export function useAppController() {
   const activeTitle = useMemo(() => {
     if (!active) return "";
 
-    if (activeView === "fabric") {
-      const fabric =
-        active.fabricPurchases.find(
-          (item) => item.id === active.activeFabricId,
-        ) || active.fabricPurchases[0];
-      return fabric ? fabricPurchaseDisplayName(fabric) : "Compra de telas";
-    }
-
     return active.name;
-  }, [active, activeView]);
+  }, [active]);
 
   const addSectionOrBlock = useCallback(() => {
-    if (activeView === "fabric") {
-      saveState((draft) => {
-        const operation =
-          draft.operations.find((item) => item.id === draft.activeId) ||
-          draft.operations[0];
-        const fabric =
-          operation.fabricPurchases.find(
-            (item) => item.id === operation.activeFabricId,
-          ) || operation.fabricPurchases[0];
-        fabric.blocks.push(createFabricBlock(fabric.blocks.length));
-      });
-      showToast("Bloque de telas agregado", "success");
-      return;
-    }
-
     saveState((draft) => {
       const operation =
         draft.operations.find((item) => item.id === draft.activeId) ||
@@ -116,22 +87,9 @@ export function useAppController() {
       );
     });
     showToast("Bloque agregado", "success");
-  }, [activeView, saveState, showToast]);
+  }, [saveState, showToast]);
 
   const createNew = useCallback(() => {
-    if (activeView === "fabric") {
-      saveState((draft) => {
-        const operation =
-          draft.operations.find((item) => item.id === draft.activeId) ||
-          draft.operations[0];
-        const fabric = createFabricPurchase(operation.fabricPurchases.length);
-        operation.fabricPurchases.push(fabric);
-        operation.activeFabricId = fabric.id;
-      });
-      showToast("Compra de telas creada", "success");
-      return;
-    }
-
     saveState((draft) => {
       const operation = createOperation(null, {
         kids: [{ size: "", qty: 0, price: 0, priceManual: false }],
@@ -141,7 +99,7 @@ export function useAppController() {
       draft.activeId = operation.id;
     });
     showToast("Operación creada", "success");
-  }, [activeView, saveState, showToast]);
+  }, [saveState, showToast]);
 
   const syncNow = useCallback(() => {
     if (!state) return;
@@ -160,7 +118,6 @@ export function useAppController() {
     passwordRecoveryMode,
     state,
     active,
-    activeView,
     activeTitle,
     requiresAuth,
     displayName,
@@ -190,6 +147,5 @@ export function useAppController() {
     installApp,
     setMenuOpen,
     setSettingsOpen,
-    setActiveView,
   };
 }

@@ -2,24 +2,17 @@ import { useMemo } from "react";
 import { toNumber } from "@/shared/lib/calculations.js";
 import { exportOperationCsv, exportOperationPdf } from "@/shared/lib/exporters.js";
 import {
-  DEFAULT_FABRIC_LABELS,
   DEFAULT_OPERATION_LABELS,
   DEFAULT_SECTION_LABELS,
-  createFabricBlock,
-  createFabricRow,
-  fabricPurchaseDisplayName,
-  sanitizeFabricLabels,
   sanitizeOperationLabels,
   sanitizeSectionLabels,
 } from "@/shared/lib/store.js";
 
 export function useCalculatorActions({
   active,
-  activeView,
   saveState,
   showToast,
   state,
-  setActiveView,
   setMenuOpen,
   user,
 }) {
@@ -72,14 +65,14 @@ export function useCalculatorActions({
     },
     exportActiveCsv() {
       if (!active) return;
-      exportOperationCsv(active, user, activeView);
+      exportOperationCsv(active, user);
       showToast("CSV exportado", "success");
     },
     async exportActivePdf() {
       if (!active) return;
       setMenuOpen(false);
       try {
-        await exportOperationPdf(active, user, activeView);
+        await exportOperationPdf(active, user);
         showToast("PDF exportado", "success");
       } catch (error) {
         console.error("No se pudo exportar el PDF:", error);
@@ -179,121 +172,5 @@ export function useCalculatorActions({
         operation.labels[key] = value;
       });
     },
-    selectFabricPage(fabricId) {
-      saveState((draft) => {
-        const operation = draft.operations.find((item) => item.id === draft.activeId) || draft.operations[0];
-        operation.activeFabricId = fabricId;
-      });
-      setActiveView("fabric");
-      setMenuOpen(false);
-    },
-    renameFabricPage(fabricId, nextName = "") {
-      const fabric = active?.fabricPurchases.find((item) => item.id === fabricId);
-      const next = nextName || window.prompt("Editar nombre de compra de telas", fabricPurchaseDisplayName(fabric));
-      if (!next?.trim()) return;
-      saveState((draft) => {
-        const operation = draft.operations.find((item) => item.id === draft.activeId) || draft.operations[0];
-        const target = operation.fabricPurchases.find((item) => item.id === fabricId);
-        if (target) target.name = next.trim();
-      });
-    },
-    deleteFabricPage(fabricId) {
-      saveState((draft) => {
-        const operation = draft.operations.find((item) => item.id === draft.activeId) || draft.operations[0];
-        if (operation.fabricPurchases.length <= 1) {
-          showToast("Debe quedar una compra de telas", "error");
-          return;
-        }
-        const deleted = operation.fabricPurchases.find((item) => item.id === fabricId);
-        operation.fabricPurchases = operation.fabricPurchases.filter((item) => item.id !== fabricId);
-        operation.deletedFabricPurchases = operation.deletedFabricPurchases || [];
-        if (deleted) operation.deletedFabricPurchases.unshift(deleted);
-        if (operation.activeFabricId === fabricId) operation.activeFabricId = operation.fabricPurchases[0].id;
-      });
-    },
-    restoreFabricPage(fabricId) {
-      saveState((draft) => {
-        const operation = draft.operations.find((item) => item.id === draft.activeId) || draft.operations[0];
-        const index = operation.deletedFabricPurchases.findIndex((item) => item.id === fabricId);
-        if (index === -1) return;
-        const [fabric] = operation.deletedFabricPurchases.splice(index, 1);
-        operation.fabricPurchases.push(fabric);
-        operation.activeFabricId = fabric.id;
-      });
-      setActiveView("fabric");
-    },
-    purgeFabricPage(fabricId) {
-      saveState((draft) => {
-        const operation = draft.operations.find((item) => item.id === draft.activeId) || draft.operations[0];
-        operation.deletedFabricPurchases = operation.deletedFabricPurchases.filter((item) => item.id !== fabricId);
-      });
-    },
-    updateFabricRow(blockId, rowId, field, rawValue) {
-      saveState((draft) => {
-        const operation = draft.operations.find((item) => item.id === draft.activeId) || draft.operations[0];
-        const fabric = operation.fabricPurchases.find((item) => item.id === operation.activeFabricId) || operation.fabricPurchases[0];
-        const block = fabric.blocks.find((item) => item.id === blockId);
-        const row = block?.rows.find((item) => item.id === rowId);
-        if (row && ["rolls", "kgPerRoll", "pricePerKg"].includes(field)) row[field] = toNumber(rawValue);
-      });
-    },
-    addFabricRow(blockId) {
-      saveState((draft) => {
-        const operation = draft.operations.find((item) => item.id === draft.activeId) || draft.operations[0];
-        const fabric = operation.fabricPurchases.find((item) => item.id === operation.activeFabricId) || operation.fabricPurchases[0];
-        const block = fabric.blocks.find((item) => item.id === blockId);
-        block?.rows.push(createFabricRow(block.rows.length));
-      });
-    },
-    deleteFabricRow(blockId, rowId) {
-      saveState((draft) => {
-        const operation = draft.operations.find((item) => item.id === draft.activeId) || draft.operations[0];
-        const fabric = operation.fabricPurchases.find((item) => item.id === operation.activeFabricId) || operation.fabricPurchases[0];
-        const block = fabric.blocks.find((item) => item.id === blockId);
-        if (!block) return;
-        if (block.rows.length <= 1) block.rows[0] = createFabricRow(0);
-        else block.rows = block.rows.filter((row) => row.id !== rowId);
-      });
-    },
-    deleteFabricBlock(blockId) {
-      saveState((draft) => {
-        const operation = draft.operations.find((item) => item.id === draft.activeId) || draft.operations[0];
-        const fabric = operation.fabricPurchases.find((item) => item.id === operation.activeFabricId) || operation.fabricPurchases[0];
-        if (fabric.blocks.length <= 1) fabric.blocks[0] = createFabricBlock(0);
-        else fabric.blocks = fabric.blocks.filter((block) => block.id !== blockId);
-      });
-    },
-    renameFabricBlock(blockId, nextName = "") {
-      const fabric = active?.fabricPurchases.find((item) => item.id === active.activeFabricId) || active?.fabricPurchases[0];
-      const block = fabric?.blocks.find((item) => item.id === blockId);
-      const next = nextName || window.prompt("Editar nombre de bloque", block?.title || "");
-      if (!next?.trim()) return;
-      saveState((draft) => {
-        const operation = draft.operations.find((item) => item.id === draft.activeId) || draft.operations[0];
-        const currentFabric = operation.fabricPurchases.find((item) => item.id === operation.activeFabricId) || operation.fabricPurchases[0];
-        const target = currentFabric.blocks.find((item) => item.id === blockId);
-        if (target) target.title = next.trim();
-      });
-    },
-    updateFabricBlockLabel(blockId, key, value) {
-      if (!DEFAULT_FABRIC_LABELS[key]) return;
-      saveState((draft) => {
-        const operation = draft.operations.find((item) => item.id === draft.activeId) || draft.operations[0];
-        const fabric = operation.fabricPurchases.find((item) => item.id === operation.activeFabricId) || operation.fabricPurchases[0];
-        const block = fabric.blocks.find((item) => item.id === blockId);
-        if (!block) return;
-        block.labels = sanitizeFabricLabels(block.labels || fabric.labels);
-        block.labels[key] = value;
-      });
-    },
-    updateFabricPurchaseLabel(key, value) {
-      if (!DEFAULT_FABRIC_LABELS[key]) return;
-      saveState((draft) => {
-        const operation = draft.operations.find((item) => item.id === draft.activeId) || draft.operations[0];
-        const fabric = operation.fabricPurchases.find((item) => item.id === operation.activeFabricId) || operation.fabricPurchases[0];
-        fabric.labels = sanitizeFabricLabels(fabric.labels);
-        fabric.labels[key] = value;
-      });
-    },
-  }), [active, activeView, saveState, showToast, state, setActiveView, setMenuOpen, user]);
+  }), [active, saveState, showToast, state, setMenuOpen, user]);
 }

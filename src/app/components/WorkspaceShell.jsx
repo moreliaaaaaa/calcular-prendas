@@ -4,7 +4,6 @@ import { SideMenuPanel } from "./SideMenuPanel.jsx";
 import { WorkspaceContent } from "./WorkspaceContent.jsx";
 
 export function WorkspaceShell({
-  activeView,
   activeTitle,
   displayName,
   syncStatus,
@@ -30,7 +29,6 @@ export function WorkspaceShell({
   onCloseMenu,
   onSettingsOpen,
   onSettingsClose,
-  onView,
   onThemeToggle,
   onDisplayName,
   onLogout,
@@ -50,7 +48,6 @@ export function WorkspaceShell({
     <>
       <div className="app-container">
         <HeaderBar
-          activeView={activeView}
           activeTitle={activeTitle}
           displayName={displayName}
           installAvailable={installAvailable}
@@ -65,7 +62,6 @@ export function WorkspaceShell({
           settingsOpen={settingsOpen}
           state={state}
           active={active}
-          activeView={activeView}
           theme={theme}
           user={user}
           syncStatus={syncStatus}
@@ -80,14 +76,13 @@ export function WorkspaceShell({
           onSettingsOpen={onSettingsOpen}
           onSettingsClose={onSettingsClose}
           onSync={onSync}
-          onView={onView}
           onThemeToggle={onThemeToggle}
           onDisplayName={onDisplayName}
           onLogout={onLogout}
           actions={actions}
         />
 
-        <WorkspaceContent activeView={activeView} active={active} actions={actions} user={user} />
+        <WorkspaceContent active={active} actions={actions} user={user} />
       </div>
       <Toast toast={toast} />
     </>

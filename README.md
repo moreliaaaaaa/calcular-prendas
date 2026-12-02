@@ -1,6 +1,6 @@
 # Calculadora de prendas
 
-Aplicacion React + Vite para gestionar calculos de prendas y compras de telas,
+Aplicacion React + Vite para gestionar calculos de prendas,
 con persistencia local y sincronizacion opcional mediante Supabase.
 
 ## Comandos
@@ -23,7 +23,6 @@ proyecto/
       lib/              Logica general de la app, como textos y validaciones.
     features/           Pantallas y modulos por funcionalidad.
       auth/             Pantalla de inicio de sesion y registro.
-      fabric/           Modulo de compras de telas.
       garments/         Modulo de calculadora de prendas.
     widgets/            Bloques grandes compartidos por la interfaz.
       header/           Encabezado superior.

@@ -1,6 +1,4 @@
 import {
-  calcFabricBlock,
-  calcFabricPurchase,
   calcSection,
   effectivePrice,
   formatCurrency,
@@ -8,9 +6,6 @@ import {
   inheritedPrice,
 } from "./calculations.js";
 import {
-  fabricPurchaseDisplayName,
-  sanitizeFabricBlocks,
-  sanitizeFabricLabels,
   sanitizeOperationLabels,
   sanitizeSectionLabels,
 } from "./store.js";
@@ -146,29 +141,17 @@ function sectionSummaryRows(labels, totals, user) {
   return rows;
 }
 
-function activeFabricPurchase(operation) {
-  return (
-    operation.fabricPurchases?.find(
-      (fabricPurchase) => fabricPurchase.id === operation.activeFabricId,
-    ) ||
-    operation.fabricPurchases?.[0] ||
-    null
-  );
-}
-
-export function exportOperationCsv(operation, user = null, view = "garments") {
+export function exportOperationCsv(operation, user = null) {
   const operationLabels = sanitizeOperationLabels(operation?.labels);
-  const isFabricExport = view === "fabric";
   const rows = [
     ["Operacion", operation?.name || ""],
     ["Exportado", new Date().toLocaleString()],
     [],
   ];
 
-  if (!isFabricExport) {
-    rows.push(["Calculadora de prendas"]);
+  rows.push(["Calculadora de prendas"]);
 
-    operation.sections.forEach((section) => {
+  operation.sections.forEach((section) => {
       const labels = sanitizeSectionLabels(section.labels);
       const fallbackPrice = inheritedPrice(section.rows);
       const totals = calcSection(section.rows, section.advance, section.extra);
@@ -196,7 +179,7 @@ export function exportOperationCsv(operation, user = null, view = "garments") {
       }
     });
 
-    const grand = operation.sections.reduce(
+  const grand = operation.sections.reduce(
       (acc, section) => {
         const totals = calcSection(section.rows, section.advance, section.extra);
         acc.qty += totals.qty;
@@ -210,69 +193,23 @@ export function exportOperationCsv(operation, user = null, view = "garments") {
     );
 
     rows.push([]);
-    rows.push([operationLabels.sumTotal, formatCurrency(grand.total, user)]);
-    if (grand.extra > 0) rows.push([operationLabels.extraTotal, formatCurrency(grand.extra, user)]);
-    if (grand.advance > 0) {
-      rows.push([operationLabels.advanceTotal, formatCurrency(grand.advance, user)]);
+  rows.push([operationLabels.sumTotal, formatCurrency(grand.total, user)]);
+  if (grand.extra > 0) rows.push([operationLabels.extraTotal, formatCurrency(grand.extra, user)]);
+  if (grand.advance > 0) {
+    rows.push([operationLabels.advanceTotal, formatCurrency(grand.advance, user)]);
     }
     if (grand.extra > 0 || grand.advance > 0) {
-      rows.push([operationLabels.balanceTotal, formatCurrency(grand.balance, user)]);
+    rows.push([operationLabels.balanceTotal, formatCurrency(grand.balance, user)]);
     }
-    rows.push([operationLabels.totalGarments, formatNumber(grand.qty, user)]);
-  }
-
-  if (isFabricExport) {
-    const fabricPurchase = activeFabricPurchase(operation);
-    if (!fabricPurchase) return;
-
-    const blocks = sanitizeFabricBlocks(fabricPurchase);
-    const labels = sanitizeFabricLabels(fabricPurchase.labels);
-    const fabricTotals = calcFabricPurchase(blocks);
-
-    rows.push(["Compra de telas"]);
-    rows.push([]);
-    rows.push(["Compra", fabricPurchaseDisplayName(fabricPurchase)]);
-
-    blocks.forEach((block) => {
-      const blockTotals = calcFabricBlock(block);
-
-      rows.push(["Bloque", block.title]);
-      rows.push([
-        labels.rolls,
-        labels.kgPerRoll,
-        labels.pricePerKg,
-        "Kilos",
-        labels.totalPrice,
-      ]);
-
-      block.rows.forEach((row) => {
-        const kilos = row.rolls * row.kgPerRoll;
-        rows.push([
-          formatNumber(row.rolls, user),
-          formatNumber(row.kgPerRoll, user),
-          formatCurrency(row.pricePerKg, user),
-          formatNumber(kilos, user),
-          formatCurrency(kilos * row.pricePerKg, user),
-        ]);
-      });
-
-      rows.push([labels.totalRolls, formatNumber(blockTotals.totalRolls, user)]);
-      rows.push([labels.totalPrice, formatCurrency(blockTotals.totalCost, user)]);
-    });
-
-    rows.push([labels.grandTotalRolls, formatNumber(fabricTotals.totalRolls, user)]);
-    rows.push([labels.grandTotalKg, formatNumber(fabricTotals.totalKg, user)]);
-    rows.push([labels.grandTotalCost, formatCurrency(fabricTotals.totalCost, user)]);
-  }
-
+  rows.push([operationLabels.totalGarments, formatNumber(grand.qty, user)]);
   const csv = `\uFEFF${rows.map(csvLine).join("\r\n")}`;
-  const suffix = isFabricExport ? "telas" : "prendas";
+  const suffix = "prendas";
   const filename = `${fileSafeName(`${operation?.name || "operacion"}-${suffix}`)}.csv`;
 
   downloadTextFile(filename, csv, "text/csv;charset=utf-8");
 }
 
-export async function exportOperationPdf(operation, user = null, view = "garments") {
+export async function exportOperationPdf(operation, user = null) {
   const [{ jsPDF }, autoTableModule] = await Promise.all([
     import("jspdf"),
     import("jspdf-autotable"),
@@ -280,15 +217,12 @@ export async function exportOperationPdf(operation, user = null, view = "garment
   const autoTable = autoTableModule.default || autoTableModule.autoTable;
   const doc = new jsPDF({ orientation: "portrait", unit: "pt", format: "a4" });
   const operationLabels = sanitizeOperationLabels(operation?.labels);
-  const isFabricExport = view === "fabric";
   let y = 76;
 
   drawHeader(doc, operation);
+  y = drawSectionTitle(doc, "Calculadora de prendas", y);
 
-  if (!isFabricExport) {
-    y = drawSectionTitle(doc, "Calculadora de prendas", y);
-
-    operation.sections.forEach((section) => {
+  operation.sections.forEach((section) => {
       const labels = sanitizeSectionLabels(section.labels);
       const fallbackPrice = inheritedPrice(section.rows);
       const totals = calcSection(section.rows, section.advance, section.extra);
@@ -326,7 +260,7 @@ export async function exportOperationPdf(operation, user = null, view = "garment
       });
     });
 
-    const grand = operation.sections.reduce(
+  const grand = operation.sections.reduce(
       (acc, section) => {
         const totals = calcSection(section.rows, section.advance, section.extra);
         acc.qty += totals.qty;
@@ -343,7 +277,7 @@ export async function exportOperationPdf(operation, user = null, view = "garment
     ];
 
     if (grand.extra > 0) grandRows.push([operationLabels.extraTotal, formatCurrency(grand.extra, user)]);
-    if (grand.advance > 0) {
+  if (grand.advance > 0) {
       grandRows.push([operationLabels.advanceTotal, formatCurrency(grand.advance, user)]);
     }
     if (grand.extra > 0 || grand.advance > 0) {
@@ -367,75 +301,6 @@ export async function exportOperationPdf(operation, user = null, view = "garment
         1: { halign: "right", fontStyle: "bold" },
       },
     });
-  }
-
-  if (isFabricExport) {
-    const fabricPurchase = activeFabricPurchase(operation);
-    if (!fabricPurchase) return;
-
-    y = drawSectionTitle(doc, "Compra de telas", y);
-
-    const blocks = sanitizeFabricBlocks(fabricPurchase);
-    const labels = sanitizeFabricLabels(fabricPurchase.labels);
-    const fabricTotals = calcFabricPurchase(blocks);
-
-    y = drawSectionTitle(doc, fabricPurchaseDisplayName(fabricPurchase), y);
-
-    blocks.forEach((block) => {
-      const blockTotals = calcFabricBlock(block);
-      const body = block.rows.map((row) => {
-        const kilos = row.rolls * row.kgPerRoll;
-        return [
-          formatNumber(row.rolls, user),
-          formatNumber(row.kgPerRoll, user),
-          formatCurrency(row.pricePerKg, user),
-          formatNumber(kilos, user),
-          formatCurrency(kilos * row.pricePerKg, user),
-        ];
-      });
-
-      y = drawSectionTitle(doc, block.title, y);
-      y = drawTable(doc, autoTable, {
-        startY: y,
-        head: [[labels.rolls, labels.kgPerRoll, labels.pricePerKg, "Kilos", labels.totalPrice]],
-        body,
-        columnStyles: {
-          0: { halign: "right" },
-          1: { halign: "right" },
-          2: { halign: "right" },
-          3: { halign: "right" },
-          4: { halign: "right" },
-        },
-      });
-      y = drawTable(doc, autoTable, {
-        startY: ensureSpace(doc, y, 70),
-        head: [["Resumen del bloque", "Total"]],
-        body: [
-          [labels.totalRolls, formatNumber(blockTotals.totalRolls, user)],
-          [labels.totalPrice, formatCurrency(blockTotals.totalCost, user)],
-        ],
-        columnStyles: {
-          0: { fontStyle: "bold" },
-          1: { halign: "right", fontStyle: "bold" },
-        },
-      });
-    });
-
-    y = drawTable(doc, autoTable, {
-      startY: ensureSpace(doc, y, 90),
-      head: [["Resumen compra de telas", "Total"]],
-      body: [
-        [labels.grandTotalRolls, formatNumber(fabricTotals.totalRolls, user)],
-        [labels.grandTotalKg, formatNumber(fabricTotals.totalKg, user)],
-        [labels.grandTotalCost, formatCurrency(fabricTotals.totalCost, user)],
-      ],
-      columnStyles: {
-        0: { fontStyle: "bold" },
-        1: { halign: "right", fontStyle: "bold" },
-      },
-    });
-  }
-
-  const suffix = isFabricExport ? "telas" : "prendas";
+  const suffix = "prendas";
   doc.save(`${fileSafeName(`${operation?.name || "morelia-cuenta"}-${suffix}`)}.pdf`);
 }

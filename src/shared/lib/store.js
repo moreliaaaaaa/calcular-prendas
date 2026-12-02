@@ -38,17 +38,6 @@ export const DEFAULT_OPERATION_LABELS = {
   totalGarments: "PRENDAS TOTALES",
 };
 
-export const DEFAULT_FABRIC_LABELS = {
-  rolls: "rollos de tela",
-  kgPerRoll: "kilos",
-  pricePerKg: "PRECIO",
-  totalRolls: "total de rollos",
-  totalPrice: "PRECIO TOTAL",
-  grandTotalRolls: "TOTAL ROLLOS",
-  grandTotalKg: "TOTAL KILOS",
-  grandTotalCost: "TOTAL COMPRA",
-};
-
 export const DEFAULT_DATA = {
   kids: [
     { size: "2",  qty: 10, price: 650 },
@@ -66,16 +55,6 @@ export const DEFAULT_DATA = {
     { size: "L",   qty: 15, price: 800 },
     { size: "XL",  qty: 15, price: 800 },
     { size: "XXL", qty: 23, price: 850 },
-  ],
-};
-
-const DEFAULT_FABRIC_PURCHASE = {
-  blocks: [
-    {
-      id: "default-block",
-      title: "PRECIO POR KILO",
-      rows: [{ id: "default-row", rolls: 0, kgPerRoll: 0, pricePerKg: 0 }],
-    },
   ],
 };
 
@@ -142,25 +121,6 @@ export function sanitizeOperationLabels(labels = {}) {
   };
 }
 
-export function sanitizeFabricLabels(labels = {}) {
-  return {
-    rolls: sanitizeTitle(labels?.rolls, DEFAULT_FABRIC_LABELS.rolls),
-    kgPerRoll: sanitizeTitle(labels?.kgPerRoll, DEFAULT_FABRIC_LABELS.kgPerRoll),
-    pricePerKg: sanitizeTitle(labels?.pricePerKg, DEFAULT_FABRIC_LABELS.pricePerKg),
-    totalRolls: sanitizeTitle(labels?.totalRolls, DEFAULT_FABRIC_LABELS.totalRolls),
-    totalPrice: sanitizeTitle(labels?.totalPrice, DEFAULT_FABRIC_LABELS.totalPrice),
-    grandTotalRolls: sanitizeTitle(
-      labels?.grandTotalRolls,
-      DEFAULT_FABRIC_LABELS.grandTotalRolls,
-    ),
-    grandTotalKg: sanitizeTitle(labels?.grandTotalKg, DEFAULT_FABRIC_LABELS.grandTotalKg),
-    grandTotalCost: sanitizeTitle(
-      labels?.grandTotalCost,
-      DEFAULT_FABRIC_LABELS.grandTotalCost,
-    ),
-  };
-}
-
 export function sanitizeRow(row) {
   const price = toNumber(row?.price);
   const hasManualPrice =
@@ -197,130 +157,6 @@ export function createSection(
     extra: toNumber(extra),
     rows: sanitizeRows(rows),
   };
-}
-
-export function sanitizeFabricRow(row = {}, index = 0) {
-  return {
-    id:
-      typeof row?.id === "string" && row.id.trim()
-        ? row.id.trim()
-        : createId(`fabric-row-${index + 1}`),
-    rolls: toNumber(row?.rolls),
-    kgPerRoll: toNumber(row?.kgPerRoll),
-    pricePerKg: toNumber(row?.pricePerKg),
-  };
-}
-
-export function createFabricRow(index = 0) {
-  return sanitizeFabricRow(
-    { id: createId("fabric-row"), rolls: 0, kgPerRoll: 0, pricePerKg: 0 },
-    index,
-  );
-}
-
-export function sanitizeFabricBlock(block = {}, index = 0, fallbackLabels = {}) {
-  const legacyRows =
-    Array.isArray(block?.rows) && block.rows.length
-      ? block.rows
-      : [
-          {
-            rolls: block?.rolls ?? 10,
-            kgPerRoll: block?.kgPerRoll ?? 25,
-            pricePerKg: block?.pricePerKg ?? 7500,
-          },
-        ];
-
-  return {
-    id:
-      typeof block?.id === "string" && block.id.trim()
-        ? block.id.trim()
-        : createId(`fabric-block-${index + 1}`),
-    title: sanitizeTitle(block?.title, "PRECIO POR KILO"),
-    labels: sanitizeFabricLabels(block?.labels || fallbackLabels),
-    rows: legacyRows.map((row, rowIndex) => sanitizeFabricRow(row, rowIndex)),
-  };
-}
-
-export function createFabricBlock(index = 0) {
-  return sanitizeFabricBlock(
-    {
-      id: createId("fabric-block"),
-      title: "PRECIO POR KILO",
-      rows: [{ id: createId("fabric-row"), rolls: 0, kgPerRoll: 0, pricePerKg: 0 }],
-    },
-    index,
-  );
-}
-
-export function sanitizeFabricBlocks(fabricPurchase = {}) {
-  const fallbackLabels = sanitizeFabricLabels(fabricPurchase?.labels);
-  const source =
-    Array.isArray(fabricPurchase?.blocks) && fabricPurchase.blocks.length
-      ? fabricPurchase.blocks
-      : [
-          {
-            title: "PRECIO POR KILO",
-            rolls: fabricPurchase?.rolls ?? 10,
-            kgPerRoll: fabricPurchase?.kgPerRoll ?? 25,
-            pricePerKg: fabricPurchase?.pricePerKg ?? 2500,
-          },
-        ];
-
-  return source.map((block, index) =>
-    sanitizeFabricBlock(block, index, fallbackLabels),
-  );
-}
-
-export function sanitizeFabricPurchase(fabricPurchase = {}, index = 0) {
-  return {
-    id:
-      typeof fabricPurchase?.id === "string" && fabricPurchase.id.trim()
-        ? fabricPurchase.id.trim()
-        : createId(`fabric-${index + 1}`),
-    createdAt:
-      typeof fabricPurchase?.createdAt === "string" && fabricPurchase.createdAt.trim()
-        ? fabricPurchase.createdAt
-        : new Date().toISOString(),
-    name: sanitizeTitle(fabricPurchase?.name, ""),
-    labels: sanitizeFabricLabels(fabricPurchase?.labels),
-    blocks: sanitizeFabricBlocks(fabricPurchase),
-  };
-}
-
-export function createFabricPurchase(index = 0) {
-  return sanitizeFabricPurchase(
-    {
-      id: createId("fabric"),
-      createdAt: new Date().toISOString(),
-      name: "",
-      blocks: [createFabricBlock(0)],
-    },
-    index,
-  );
-}
-
-export function sanitizeFabricPurchases(operation = {}) {
-  const source =
-    Array.isArray(operation?.fabricPurchases) && operation.fabricPurchases.length
-      ? operation.fabricPurchases
-      : [operation?.fabricPurchase || DEFAULT_FABRIC_PURCHASE];
-
-  return source.map((fabricPurchase, index) =>
-    sanitizeFabricPurchase(fabricPurchase, index),
-  );
-}
-
-export function fabricPurchaseDateLabel(createdAt = new Date().toISOString()) {
-  const date = new Date(createdAt);
-  if (Number.isNaN(date.getTime())) return defaultOperationName();
-  return DATE_FORMATTER.format(date);
-}
-
-export function fabricPurchaseDisplayName(fabricPurchase) {
-  return (
-    sanitizeTitle(fabricPurchase?.name, "") ||
-    fabricPurchaseDateLabel(fabricPurchase?.createdAt)
-  );
 }
 
 export function createDefaultSections(data = DEFAULT_DATA) {
@@ -364,18 +200,6 @@ export function sanitizeOperation(operation, index = 0) {
       }),
     );
 
-  const fabricPurchases = sanitizeFabricPurchases(operation);
-  const deletedFabricPurchases = Array.isArray(operation?.deletedFabricPurchases)
-    ? operation.deletedFabricPurchases.map((fabricPurchase, fabricIndex) =>
-        sanitizeFabricPurchase(fabricPurchase, fabricIndex + fabricPurchases.length),
-      )
-    : [];
-  const activeFabricId = fabricPurchases.some(
-    (fabricPurchase) => fabricPurchase.id === operation?.activeFabricId,
-  )
-    ? operation.activeFabricId
-    : fabricPurchases[0].id;
-
   return {
     id:
       typeof operation?.id === "string" && operation.id.trim()
@@ -386,22 +210,15 @@ export function sanitizeOperation(operation, index = 0) {
         ? operation.name.trim()
         : fallbackName,
     labels: sanitizeOperationLabels(operation?.labels),
-    fabricPurchases,
-    deletedFabricPurchases,
-    activeFabricId,
     sections: sanitizeSections(legacySections, createDefaultSections()),
   };
 }
 
 export function createOperation(name, data) {
-  const fabricPurchase = createFabricPurchase(0);
   return {
     id: createId("op"),
     name: sanitizeTitle(name, defaultOperationName()),
     labels: sanitizeOperationLabels(),
-    fabricPurchases: [fabricPurchase],
-    deletedFabricPurchases: [],
-    activeFabricId: fabricPurchase.id,
     sections: createDefaultSections(data),
   };
 }

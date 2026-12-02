@@ -103,11 +103,11 @@ function GarmentSection({ section, onAdvance, onExtra, onChange, onDelete, onAdd
       </table>
 
       <div className="totals-row">
-        <div className="green-box">
+        <div className="green-box garments-total-box">
           <EditableText className="total-label" value={labels.totalGarments} onSave={(value) => onLabel(section.id, "totalGarments", value)} label="Editar etiqueta" />
           <span>{formatNumber(totals.qty)}</span>
         </div>
-        <div className="green-box">
+        <div className="green-box price-total-box">
           <EditableText className="total-label" value={labels.totalPrice} onSave={(value) => onLabel(section.id, "totalPrice", value)} label="Editar etiqueta" />
           <span>{formatCurrency(totals.total, user)}</span>
         </div>

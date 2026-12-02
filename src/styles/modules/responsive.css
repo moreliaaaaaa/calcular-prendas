@@ -478,6 +478,60 @@
     flex-direction: column;
   }
 
+  .size-section .price-total-box {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 3px;
+  }
+
+  .size-section .garments-total-box {
+    gap: 3px;
+  }
+
+  .size-section .price-total-box .total-label,
+  .size-section .garments-total-box .total-label {
+    flex: 1 1 0;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .size-section .price-total-box > span:last-child,
+  .size-section .garments-total-box > span:last-child {
+    flex: 0 1 auto;
+    min-width: 0;
+    text-align: right;
+    font-size: clamp(11px, 4.4vw, 19px);
+  }
+
+  .size-section .green-box {
+    flex: 1 1 0;
+    width: auto;
+    min-height: 40px;
+    height: auto;
+    padding-left: clamp(5px, 1.5vw, 8px);
+    padding-right: clamp(5px, 1.5vw, 8px);
+  }
+
+  .size-section .totals-row {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: stretch;
+  }
+
+  .size-section .garments-total-box {
+    flex: 0.8 1 0;
+  }
+
+  .size-section .price-total-box {
+    flex: 1.2 1 0;
+  }
+
+  .size-section .garments-total-box > span:last-child {
+    font-size: clamp(11px, 3.8vw, 16px);
+  }
+
   /* Inputs más grandes para evitar zoom */
   .cell-input,
   .size-input {

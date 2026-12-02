@@ -2,10 +2,6 @@ import { useRef, useState, useEffect, useCallback } from "react";
 import { logoMoreliaAuth } from "@/shared/assets/brand.js";
 import { icon } from "@/shared/assets/icons.js";
 import { EditableText } from "@/shared/ui/EditableText.jsx";
-import {
-  fabricPurchaseDateLabel,
-  fabricPurchaseDisplayName,
-} from "@/shared/lib/store.js";
 import { AdminActivityPanel } from "./AdminActivityPanel.jsx";
 import { AdminActivityDashboard } from "./AdminActivityDashboard.jsx";
 import "@/styles/modules/menu-settings.css";
@@ -15,7 +11,6 @@ export function SideMenu({
   settingsOpen,
   state,
   active,
-  activeView,
   theme,
   user,
   syncStatus,
@@ -30,14 +25,11 @@ export function SideMenu({
   onSettingsOpen,
   onSettingsClose,
   onSync,
-  onView,
   onThemeToggle,
   onDisplayName,
   onLogout,
   actions,
 }) {
-  const fabrics = active?.fabricPurchases || [];
-  const deletedFabrics = active?.deletedFabricPurchases || [];
 
   const [editTarget, setEditTarget] = useState("");
   const [editSignal, setEditSignal] = useState(0);
@@ -215,8 +207,6 @@ export function SideMenu({
         {/* Panel de Prendas */}
         <div
           id="menu-garments-panel"
-          className={activeView === "fabric" ? "hidden" : ""}
-          aria-hidden={activeView === "fabric"}
         >
           {/* Operaciones activas */}
           <div
@@ -296,21 +286,12 @@ export function SideMenu({
         <div className="menu-view-actions">
           <button
             id="open-garments-view"
-            className={`menu-view-btn ${activeView === "garments" ? "active" : ""}`}
+            className="menu-view-btn active"
             type="button"
-            aria-pressed={activeView === "garments"}
-            onClick={() => onView("garments")}
+            aria-pressed="true"
+            onClick={onClose}
           >
             Calculadora de prendas
-          </button>
-          <button
-            id="open-fabric-view"
-            className={`menu-view-btn ${activeView === "fabric" ? "active" : ""}`}
-            type="button"
-            aria-pressed={activeView === "fabric"}
-            onClick={() => onView("fabric")}
-          >
-            Compra de telas
           </button>
           {/* boton eliminados */}
           <button
@@ -346,91 +327,6 @@ export function SideMenu({
           </div>
         </div>
 
-        {/* Panel de Telas */}
-        <div
-          id="menu-fabric-panel"
-          className={`fabric-pages-section ${activeView === "fabric" ? "" : "hidden"}`}
-          aria-hidden={activeView !== "fabric"}
-        >
-          <span className="deleted-operations-title">Compras de telas</span>
-          <div
-            id="fabric-pages-container"
-            className="operations-container"
-          >
-            {fabrics.map((fabricPurchase) => (
-              <div
-                className="operation-row"
-                key={fabricPurchase.id}
-              >
-                <div
-                  className={`operation-item ${fabricPurchase.id === active?.activeFabricId ? "active" : ""}`}
-                  role="button"
-                  tabIndex="0"
-                  aria-label={`Compra: ${fabricPurchaseDisplayName(fabricPurchase)}${fabricPurchase.id === active?.activeFabricId ? " (activa)" : ""}`}
-                  aria-current={
-                    fabricPurchase.id === active?.activeFabricId
-                      ? "true"
-                      : undefined
-                  }
-                  onClick={() =>
-                    scheduleSelect(() =>
-                      actions.selectFabricPage(fabricPurchase.id),
-                    )
-                  }
-                  onDoubleClick={() =>
-                    triggerEdit(`fabric:${fabricPurchase.id}`)
-                  }
-                  onKeyDown={(e) =>
-                    handleItemKeyDown(
-                      e,
-                      () => actions.selectFabricPage(fabricPurchase.id),
-                      `fabric:${fabricPurchase.id}`,
-                    )
-                  }
-                >
-                  <EditableText
-                    value={fabricPurchaseDisplayName(fabricPurchase)}
-                    label="Renombrar compra de telas"
-                    editSignal={
-                      editTarget === `fabric:${fabricPurchase.id}`
-                        ? editSignal
-                        : 0
-                    }
-                    onSave={(value) =>
-                      actions.renameFabricPage(fabricPurchase.id, value)
-                    }
-                  />
-                </div>
-
-                <button
-                  className="op-action rename"
-                  type="button"
-                  aria-label={`Renombrar compra "${fabricPurchaseDisplayName(fabricPurchase)}"`}
-                  onClick={() => triggerEdit(`fabric:${fabricPurchase.id}`)}
-                >
-                  <img
-                    src={icon("pencil")}
-                    alt=""
-                    aria-hidden="true"
-                  />
-                </button>
-
-                <button
-                  className="op-action delete"
-                  type="button"
-                  aria-label={`Eliminar compra "${fabricPurchaseDisplayName(fabricPurchase)}"`}
-                  onClick={() => actions.deleteFabricPage(fabricPurchase.id)}
-                >
-                  <img
-                    src={icon("contenedor-de-basura")}
-                    alt=""
-                    aria-hidden="true"
-                  />
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
 
         {/* Capa de Configuración */}
         <div
@@ -653,68 +549,6 @@ export function SideMenu({
               </div>
             </div>
 
-            {/* Compras de tela eliminadas */}
-            <div className="fabric-deleted-section">
-              <span className="deleted-operations-title">
-                Compras eliminadas
-              </span>
-              <div className="deleted-operations-container">
-                {deletedFabrics.length ? (
-                  deletedFabrics.map((fabricPurchase) => (
-                    <div
-                      className="deleted-operation-row"
-                      key={fabricPurchase.id}
-                    >
-                      <span className="deleted-operation-name">
-                        {fabricPurchaseDateLabel(fabricPurchase.createdAt)}
-                      </span>
-                      <div className="deleted-operation-actions">
-                        <button
-                          className="op-action restore"
-                          type="button"
-                          aria-label={`Restaurar compra del ${fabricPurchaseDateLabel(fabricPurchase.createdAt)}`}
-                          title="Restaurar"
-                          onClick={() =>
-                            actions.restoreFabricPage(fabricPurchase.id)
-                          }
-                        >
-                          <img
-                            src={icon("restore")}
-                            alt=""
-                            aria-hidden="true"
-                          />
-                        </button>
-                        <button
-                          className="op-action delete"
-                          type="button"
-                          aria-label={`Eliminar definitivamente compra del ${fabricPurchaseDateLabel(fabricPurchase.createdAt)}`}
-                          title="Eliminar definitivamente"
-                          onClick={() => {
-                            if (
-                              window.confirm(
-                                "¿Eliminar definitivamente esta compra?",
-                              )
-                            ) {
-                              actions.purgeFabricPage(fabricPurchase.id);
-                            }
-                          }}
-                        >
-                          <img
-                            src={icon("contenedor-de-basura")}
-                            alt=""
-                            aria-hidden="true"
-                          />
-                        </button>
-                      </div>
-                    </div>
-                  ))
-                ) : (
-                  <p className="deleted-empty">
-                    No hay compras de telas eliminadas.
-                  </p>
-                )}
-              </div>
-            </div>
           </div>
         </div>
       </aside>

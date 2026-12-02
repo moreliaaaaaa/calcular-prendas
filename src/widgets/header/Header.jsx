@@ -2,7 +2,6 @@ import { icon } from "@/shared/assets/icons.js";
 import "@/styles/modules/header-layout.css";
 
 export function Header({
-  activeView,
   activeTitle,
   displayName,
   installAvailable,
@@ -20,7 +19,7 @@ export function Header({
 
         <button id="add-section-btn" className="action-btn add-section-btn" type="button" aria-label="Agregar un nuevo bloque de tallas" onClick={onAddSection}>
           <img className="add-section-icon" src={icon("addition")} alt="" aria-hidden="true" />
-          <span>{activeView === "fabric" ? "BLOQUE" : "TABLA"}</span>
+          <span>TABLA</span>
         </button>
       </div>
 

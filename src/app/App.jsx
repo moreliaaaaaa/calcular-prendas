@@ -32,7 +32,6 @@ export default function App() {
 
   return (
     <WorkspaceShell
-      activeView={app.activeView}
       activeTitle={app.activeTitle}
       displayName={app.displayName}
       isAdmin={app.isAdmin}
@@ -61,8 +60,7 @@ export default function App() {
       }}
       onSettingsOpen={() => app.setSettingsOpen(true)}
       onSettingsClose={() => app.setSettingsOpen(false)}
-      onView={(view) => {
-        app.setActiveView(view);
+      onView={() => {
         app.setMenuOpen(false);
       }}
       onThemeToggle={() =>

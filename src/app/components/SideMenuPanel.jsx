@@ -5,7 +5,6 @@ export function SideMenuPanel({
   settingsOpen,
   state,
   active,
-  activeView,
   theme,
   user,
   syncStatus,
@@ -20,7 +19,6 @@ export function SideMenuPanel({
   onSettingsOpen,
   onSettingsClose,
   onSync,
-  onView,
   onThemeToggle,
   onDisplayName,
   onLogout,
@@ -32,7 +30,6 @@ export function SideMenuPanel({
       settingsOpen={settingsOpen}
       state={state}
       active={active}
-      activeView={activeView}
       theme={theme}
       user={user}
       syncStatus={syncStatus}
@@ -47,7 +44,6 @@ export function SideMenuPanel({
       onSettingsOpen={onSettingsOpen}
       onSettingsClose={onSettingsClose}
       onSync={onSync}
-      onView={onView}
       onThemeToggle={onThemeToggle}
       onDisplayName={onDisplayName}
       onLogout={onLogout}
