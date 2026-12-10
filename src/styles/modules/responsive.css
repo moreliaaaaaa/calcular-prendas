@@ -132,13 +132,13 @@
   /* ---------- TABLES ---------- */
   
   table {
-    font-size: clamp(10px, 2.5vw, 12px);
+    font-size: 12px;
     border-spacing: 0 1px;
   }
 
   th {
     padding: clamp(4px, 1vw, 6px) clamp(2px, 0.5vw, 4px);
-    font-size: clamp(8px, 2vw, 10px);
+    font-size: 12px;
     letter-spacing: 0.03em;
     white-space: nowrap;
   }

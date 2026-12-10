@@ -14,9 +14,8 @@
   width: 100%;
   max-width: none;
   margin: 0 0 clamp(6px, 2vw, 10px);
-  /* Evitar que el contenido se desborde */
   min-width: 0;
-  overflow-x: auto;
+  overflow: visible;
   -webkit-overflow-scrolling: touch;
 }
 
@@ -26,7 +25,7 @@
   margin-top: 0;
   padding: clamp(2px, 0.5vw, 4px) clamp(6px, 2vw, 10px);
   text-transform: uppercase;
-  font-size: clamp(11px, 2.8vw, 13px);
+  font-size: 13px;
   letter-spacing: 0.05em;
   /* Evitar que el texto se corte */
   white-space: nowrap;
@@ -36,19 +35,8 @@
 
 .fabric-table {
   margin-top: clamp(4px, 1.5vw, 6px);
-  /* Scroll horizontal en tablas para móviles */
-  display: block;
   width: 100%;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  /* Evitar que la tabla se salga del contenedor */
   max-width: 100%;
-}
-
-/* Asegurar que la tabla mantenga su ancho mínimo */
-.fabric-table table {
-  min-width: 100%;
-  width: max-content;
 }
 
 .fabric-total-row {
@@ -68,13 +56,10 @@
   padding: clamp(8px, 2vw, 10px);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.08), transparent 48%),
-    linear-gradient(135deg, #5360e8, #566ee0 78%, #4058d8);
-  border-radius: clamp(12px, 3vw, 16px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    0 clamp(8px, 2.5vw, 12px) clamp(16px, 4vw, 22px) rgba(52, 76, 183, 0.18);
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
   gap: clamp(6px, 2vw, 10px);
   /* Evitar desbordamiento */
   min-width: 0;
@@ -82,12 +67,8 @@
 
 /* Cajas internas del resumen general */
 .grand-total-row .green-box {
-  background: linear-gradient(
-    180deg, 
-    rgba(247, 248, 251, 0.97), 
-    rgba(235, 238, 245, 0.97)
-  );
-  border: 2px solid #4938ea;
+  background: var(--surface-muted);
+  border: 1px solid var(--border-light);
   width: 100%;
   min-width: 0;
   padding: clamp(8px, 2vw, 10px) clamp(10px, 2.5vw, 12px);
@@ -106,8 +87,8 @@
 /* Título del bloque de resumen general */
 .summary-title {
   grid-column: 1 / -1;
-  color: #10162f;
-  font-size: clamp(16px, 4.5vw, 19px);
+  color: var(--text-dark);
+  font-size: 16px;
   text-align: center;
   margin-bottom: clamp(1px, 0.5vw, 2px);
   letter-spacing: 0.02em;
@@ -144,13 +125,13 @@
   }
   
   .fabric-grand-total-row .green-box {
-    padding: clamp(5px, 1.2vw, 7px) clamp(6px, 1.5vw, 8px);
-    font-size: clamp(10px, 2.5vw, 12px);
+    padding: 8px 10px;
+    font-size: 12px;
   }
 
   .fabric-section-title {
-    font-size: clamp(10px, 2.5vw, 12px);
-    padding: clamp(1px, 0.3vw, 2px) clamp(4px, 1.5vw, 8px);
+    font-size: 12px;
+    padding: 4px 8px;
   }
 
   .fabric-total-row {
@@ -169,8 +150,8 @@
   }
 
   .grand-total-row .green-box {
-    padding: clamp(5px, 1.5vw, 7px) clamp(7px, 2vw, 9px);
-    font-size: clamp(11px, 3vw, 13px);
+    padding: 8px 10px;
+    font-size: 12px;
   }
 
   .summary-title {
@@ -185,12 +166,12 @@
   }
 
   .fabric-grand-total-row .green-box {
-    padding: clamp(4px, 1.2vw, 6px) clamp(6px, 1.8vw, 8px);
-    font-size: clamp(10px, 2.8vw, 12px);
+    padding: 8px 10px;
+    font-size: 12px;
   }
 
   .fabric-section-title {
-    font-size: clamp(9px, 2.2vw, 11px);
+    font-size: 12px;
     letter-spacing: 0.03em;
     padding: clamp(1px, 0.3vw, 2px) clamp(4px, 1.2vw, 6px);
   }
@@ -204,20 +185,8 @@
     gap: clamp(3px, 1vw, 5px);
   }
   
-  /* Indicador de scroll horizontal para tablas */
-  .fabric-table {
-    position: relative;
-  }
-  
-  .fabric-table::after {
-    content: "";
-    position: sticky;
-    right: 0;
-    top: 0;
-    bottom: 0;
-    width: 20px;
-    background: linear-gradient(to right, transparent, rgba(0, 0, 0, 0.05));
-    pointer-events: none;
+  .table-scroll-region > .fabric-table {
+    table-layout: fixed;
   }
 }
 
@@ -230,9 +199,9 @@
   }
 
   .grand-total-row .green-box {
-    padding: clamp(4px, 1.2vw, 5px) clamp(5px, 1.5vw, 7px);
-    font-size: clamp(10px, 2.5vw, 11px);
-    border-width: 1.5px;
+    padding: 8px 10px;
+    font-size: 12px;
+    border-width: 1px;
   }
 
   .summary-title {
@@ -240,12 +209,12 @@
   }
 
   .fabric-grand-total-row .green-box {
-    padding: clamp(3px, 1vw, 5px) clamp(4px, 1.2vw, 6px);
-    font-size: clamp(9px, 2.5vw, 11px);
+    padding: 8px 10px;
+    font-size: 12px;
   }
 
   .fabric-section-title {
-    font-size: clamp(8px, 2vw, 10px);
+    font-size: 12px;
   }
 }
 

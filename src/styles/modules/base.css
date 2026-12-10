@@ -4,29 +4,41 @@
 
 :root {
   /* Colores principales */
-  --primary: #2f48d3;
-  --primary-light: #5067e9;
-  --primary-dark: #1f3abf;
-  --primary-ghost: rgba(47, 72, 211, 0.12);
-  --danger: #df0606;
-  --danger-light: #fff0f0;
+  --primary: #4965a8;
+  --primary-light: #5b77b8;
+  --primary-dark: #354d83;
+  --primary-ghost: rgba(73, 101, 168, 0.1);
+  --danger: #b54747;
+  --danger-light: #fdf1f1;
+  --success: #28734d;
+  --success-light: #edf7f0;
+  --success-border: #b7d8c2;
+  --warning: #8a5a18;
+  --warning-light: #fff7e8;
+  --warning-ghost: rgba(138, 90, 24, 0.14);
+  --warning-border: #e8c98f;
   
   /* Fondos */
-  --bg-main: #ececee;
-  --bg-soft: #f5f6f7;
+  --bg-main: #f3f5f8;
+  --bg-soft: #f8f9fb;
   --bg-white: #ffffff;
+  --surface: #ffffff;
+  --surface-muted: #f8f9fb;
+  --surface-hover: #f1f4f8;
+  --surface-primary: #edf2fb;
   
   /* Texto */
-  --text-dark: #03092c;
-  --text-secondary: #5e6f92;
-  --text-muted: #8895b5;
+  --text-dark: #202b3c;
+  --text-secondary: #667085;
+  --text-muted: #8a94a5;
   
   /* Bordes y sombras */
-  --border-light: rgba(81, 102, 190, 0.15);
-  --border-focus: rgba(79, 100, 216, 0.4);
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1);
-  --shadow-lg: 0 12px 40px rgba(28, 47, 95, 0.15);
+  --border-light: #e3e7ee;
+  --border-primary: #c6d3ec;
+  --border-focus: rgba(73, 101, 168, 0.4);
+  --shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.06);
+  --shadow-md: 0 4px 12px rgba(16, 24, 40, 0.08);
+  --shadow-lg: 0 16px 40px rgba(16, 24, 40, 0.12);
   
   /* Radios */
   --radius-sm: clamp(4px, 1.5vw, 6px);

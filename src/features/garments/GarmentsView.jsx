@@ -8,6 +8,7 @@ import "@/styles/modules/tables.css";
 
 function GarmentSection({ section, onAdvance, onExtra, onChange, onDelete, onAddRow, onDeleteRow, onRename, onLabel, user }) {
   const [adjustmentMode, setAdjustmentMode] = useState(null);
+  const [sectionTotalsVisible, setSectionTotalsVisible] = useState(true);
   const totals = calcSection(section.rows, section.advance, section.extra);
   const fallbackPrice = inheritedPrice(section.rows);
   const labels = sanitizeSectionLabels(section.labels);
@@ -15,6 +16,13 @@ function GarmentSection({ section, onAdvance, onExtra, onChange, onDelete, onAdd
   const showExtra = adjustmentMode === "extra" || totals.extra > 0;
   const showAdvance = adjustmentMode === "advance" || totals.advance > 0;
   const hasAdjustment = showExtra || showAdvance;
+  const handleTotalsDoubleClick = (event) => {
+    if (event.target.closest("button, input, .editable-label, .editable-input")) {
+      return;
+    }
+
+    setSectionTotalsVisible(false);
+  };
 
   return (
     <section className="size-section" data-section-id={section.id}>
@@ -53,64 +61,87 @@ function GarmentSection({ section, onAdvance, onExtra, onChange, onDelete, onAdd
         </button>
       </div>
 
-      <table aria-label="Tabla de tallas">
-        <thead>
-          <tr>
-            <th><EditableText value={labels.size} onSave={(value) => onLabel(section.id, "size", value)} label="Editar etiqueta" /></th>
-            <th><EditableText value={labels.qty} onSave={(value) => onLabel(section.id, "qty", value)} label="Editar etiqueta" /></th>
-            <th>{t("uiPrice")}</th>
-            <th>{t("uiDelete")}</th>
-          </tr>
-        </thead>
-        <tbody data-section-body={section.id}>
-          {section.rows.map((row, index) => {
-            const priceIsInherited = !row.priceManual;
-            const currentEffectivePrice = effectivePrice(row, fallbackPrice);
-            const priceStateClass = priceIsInherited ? "price-inherited" : "";
-            const priceLabel = priceIsInherited
-              ? `${t("uiPriceAutomatic")}: ${formatCurrency(currentEffectivePrice, user)}`
-              : t("uiPriceOwn");
+      <div className="table-scroll-region" role="region" aria-label="Tabla de tallas" tabIndex={0}>
+        <table aria-label="Tabla de tallas">
+          <thead>
+            <tr>
+              <th><EditableText value={labels.size} onSave={(value) => onLabel(section.id, "size", value)} label="Editar etiqueta" /></th>
+              <th><EditableText value={labels.qty} onSave={(value) => onLabel(section.id, "qty", value)} label="Editar etiqueta" /></th>
+              <th>{t("uiPrice")}</th>
+              <th>{t("uiDelete")}</th>
+            </tr>
+          </thead>
+          <tbody data-section-body={section.id}>
+            {section.rows.map((row, index) => {
+              const priceIsInherited = !row.priceManual;
+              const currentEffectivePrice = effectivePrice(row, fallbackPrice);
+              const priceStateClass = priceIsInherited ? "price-inherited" : "";
+              const priceLabel = priceIsInherited
+                ? `${t("uiPriceAutomatic")}: ${formatCurrency(currentEffectivePrice, user)}`
+                : t("uiPriceOwn");
 
-            return (
-              <tr data-index={index} key={`${section.id}-${index}`}>
-                <td>
-                  <input className="size-input" data-type="size" value={row.size} onChange={(event) => onChange(section.id, index, "size", event.target.value)} />
-                </td>
-                <td>
-                  <input className="cell-input" data-type="qty" type="number" min="0" value={inputValue(row.qty)} onChange={(event) => onChange(section.id, index, "qty", event.target.value)} />
-                </td>
-                <td className={priceStateClass}>
-                  <input
-                    className={`cell-input price-input ${priceStateClass}`}
-                    data-type="price"
-                    type="number"
-                    min="0"
-                    value={row.priceManual ? inputValue(row.price) : ""}
-                    aria-label={priceLabel}
-                    title={priceLabel}
-                    onChange={(event) => onChange(section.id, index, "price", event.target.value)}
-                  />
-                </td>
-                <td>
-                  <button className="delete-btn" type="button" aria-label={t("uiDeleteRow")} onClick={() => onDeleteRow(section.id, index)}>
-                    <img src={icon("contenedor-de-basura")} alt="" className="icon-trash" aria-hidden="true" />
-                  </button>
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+              return (
+                <tr data-index={index} key={`${section.id}-${index}`}>
+                  <td>
+                    <input className="size-input" data-type="size" value={row.size} onChange={(event) => onChange(section.id, index, "size", event.target.value)} />
+                  </td>
+                  <td>
+                    <input className="cell-input" data-type="qty" type="number" min="0" value={inputValue(row.qty)} onChange={(event) => onChange(section.id, index, "qty", event.target.value)} />
+                  </td>
+                  <td className={priceStateClass}>
+                    <input
+                      className={`cell-input price-input ${priceStateClass}`}
+                      data-type="price"
+                      type="number"
+                      min="0"
+                      value={row.priceManual ? inputValue(row.price) : ""}
+                      aria-label={priceLabel}
+                      title={priceLabel}
+                      onChange={(event) => onChange(section.id, index, "price", event.target.value)}
+                    />
+                  </td>
+                  <td>
+                    <button className="delete-btn" type="button" aria-label={t("uiDeleteRow")} onClick={() => onDeleteRow(section.id, index)}>
+                      <img src={icon("contenedor-de-basura")} alt="" className="icon-trash" aria-hidden="true" />
+                    </button>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
 
-      <div className="totals-row">
-        <div className="green-box garments-total-box">
-          <EditableText className="total-label" value={labels.totalGarments} onSave={(value) => onLabel(section.id, "totalGarments", value)} label="Editar etiqueta" />
-          <span>{formatNumber(totals.qty)}</span>
-        </div>
-        <div className="green-box price-total-box">
-          <EditableText className="total-label" value={labels.totalPrice} onSave={(value) => onLabel(section.id, "totalPrice", value)} label="Editar etiqueta" />
-          <span>{formatCurrency(totals.total, user)}</span>
-        </div>
+      <div
+        className={`totals-row ${sectionTotalsVisible ? "" : "totals-row-collapsed"}`}
+        onDoubleClick={handleTotalsDoubleClick}
+      >
+        {sectionTotalsVisible ? (
+          <>
+            <div className="green-box garments-total-box">
+              <EditableText className="total-label" value={labels.totalGarments} onSave={(value) => onLabel(section.id, "totalGarments", value)} label="Editar etiqueta" />
+              <span title={t("uiHideSectionTotals")}>{formatNumber(totals.qty)}</span>
+            </div>
+            <div className="green-box price-total-box">
+              <EditableText className="total-label" value={labels.totalPrice} onSave={(value) => onLabel(section.id, "totalPrice", value)} label="Editar etiqueta" />
+              <span title={t("uiHideSectionTotals")}>{formatCurrency(totals.total, user)}</span>
+            </div>
+          </>
+        ) : (
+          <button
+            className="section-totals-toggle"
+            type="button"
+            aria-label={t("uiShowSectionTotals")}
+            title={t("uiShowSectionTotals")}
+            onClick={(event) => {
+              event.stopPropagation();
+              setSectionTotalsVisible(true);
+            }}
+          >
+            <img src={icon("visibility")} alt="" aria-hidden="true" />
+            <span>{t("uiShowSectionTotals")}</span>
+          </button>
+        )}
         {showExtra && (
           <div className="green-box adjustment-box extra-box">
             <EditableText className="total-label" value={labels.extra} onSave={(value) => onLabel(section.id, "extra", value)} label="Editar etiqueta" />
@@ -189,7 +220,7 @@ export function GarmentsView({ active, actions, user }) {
 
       <div className="totals-row grand-total-row">
         <h3 className="summary-title">{t("uiSummary")}</h3>
-        <div className="green-box">
+        <div className="green-box grand-total-primary">
           <EditableText className="total-label" value={labels.sumTotal} onSave={(value) => actions.updateOperationLabel("sumTotal", value)} label="Editar etiqueta" />
           <span id="grand-total">{formatCurrency(grand.total, user)}</span>
         </div>

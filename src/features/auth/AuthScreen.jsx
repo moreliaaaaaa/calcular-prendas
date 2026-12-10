@@ -114,9 +114,6 @@ export function AuthScreen({
         </div>
 
         <div className="auth-heading">
-         {/* <h2>
-            {passwordResetMode ? t("authResetTitle") : t("authWelcomeBack")}
-          </h2>*/}
           <p className="auth-copy">
             {passwordResetMode ? t("authResetCopy") : t("authContinueCopy")}
           </p>
@@ -260,24 +257,8 @@ export function AuthScreen({
             {submitLabel}
           </button>
 
-          {/* {!passwordResetMode && !isSignupMode && (
-            <button
-              id="recover-password-btn"
-              className="auth-recover-btn"
-              type="button"
-              disabled={loading}
-              onClick={handleRecover}
-            >
-              {t("authRecover")}
-            </button>
-          )} */}
-
           {!passwordResetMode && (
             <>
-              {/*<div className="auth-divider">
-                <span>{t("authOr")}</span>
-              </div>*/}
-
               <div className="auth-signup-section">
                 {!isSignupMode && <p>{t("authNoAccount")}</p>}
 

@@ -1,4 +1,5 @@
 import { useRef, useState, useEffect, useCallback } from "react";
+import { getUiText } from "@/app/lib/auth.js";
 import { logoMoreliaAuth } from "@/shared/assets/brand.js";
 import { icon } from "@/shared/assets/icons.js";
 import { EditableText } from "@/shared/ui/EditableText.jsx";
@@ -39,6 +40,7 @@ export function SideMenu({
   const menuClickTimer = useRef(null);
   const [deletedLayerOpen, setDeletedLayerOpen] = useState(false);
   const [adminActivityOpen, setAdminActivityOpen] = useState(false);
+  const t = (key) => getUiText(key, user);
 
   // ✅ Bloquear scroll del body cuando el menú está abierto
   useEffect(() => {
@@ -293,37 +295,40 @@ export function SideMenu({
           >
             Calculadora de prendas
           </button>
-          {/* boton eliminados */}
-          <button
-            id="open-deleted-view"
-            className="menu-view-btn"
-            type="button"
-            aria-pressed={deletedLayerOpen}
-            onClick={() => setDeletedLayerOpen(true)}
-          >
-            Eliminados
-          </button>
-          <div className="menu-export-actions" aria-label="Exportar operacion">
+          <div className="menu-secondary-actions">
+            <span className="menu-section-label">{t("uiTools")}</span>
             <button
-              id="export-pdf-btn"
-              className="menu-export-btn"
+              id="open-deleted-view"
+              className="menu-view-btn menu-view-btn-secondary"
               type="button"
-              disabled={!active}
-              onClick={actions.exportActivePdf}
+              aria-pressed={deletedLayerOpen}
+              onClick={() => setDeletedLayerOpen(true)}
             >
-              <span className="menu-export-badge">PDF</span>
-              Exportar
+              Eliminados
             </button>
-            <button
-              id="export-csv-btn"
-              className="menu-export-btn"
-              type="button"
-              disabled={!active}
-              onClick={actions.exportActiveCsv}
-            >
-              <span className="menu-export-badge">CSV</span>
-              Exportar
-            </button>
+            <div className="menu-export-actions" role="group" aria-label={t("uiExportOperation")}>
+              <span className="menu-export-heading">{t("uiExportOperation")}</span>
+              <button
+                id="export-pdf-btn"
+                className="menu-export-btn"
+                type="button"
+                disabled={!active}
+                onClick={actions.exportActivePdf}
+              >
+                <span className="menu-export-badge">PDF</span>
+                Exportar
+              </button>
+              <button
+                id="export-csv-btn"
+                className="menu-export-btn"
+                type="button"
+                disabled={!active}
+                onClick={actions.exportActiveCsv}
+              >
+                <span className="menu-export-badge">CSV</span>
+                Exportar
+              </button>
+            </div>
           </div>
         </div>
 

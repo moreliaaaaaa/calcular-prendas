@@ -22,7 +22,7 @@
 .header {
   min-height: clamp(52px, 13vw, 64px);
   height: auto;
-  background: #4557bc;
+  background: var(--primary-dark);
   color: #faf8f8;
   display: flex;
   align-items: center;
@@ -30,7 +30,7 @@
   padding: 
     clamp(6px, 1.5vw, 10px)
     clamp(8px, 2vw, 14px);
-  box-shadow: 0 5px 14px rgba(6, 18, 252, 0.28);
+  box-shadow: var(--shadow-sm);
   position: sticky;
   top: 0;
   z-index: 100;
@@ -327,12 +327,7 @@
   line-height: 1;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: clamp(16px, 4vw, 20px);
-  background: linear-gradient(
-    135deg,
-    #5b6df5 0%,
-    #2f48d3 45%,
-    #2f48d3 100%
-  );
+  background: var(--primary);
   color: #ffffff;
   box-shadow:
     0 4px 12px rgba(79, 70, 229, 0.25),
@@ -365,31 +360,20 @@
 /* Hover */
 .action-btn.add-section-btn:hover {
   transform: translateY(-1px);
-  box-shadow:
-    0 6px 16px rgba(79, 70, 229, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.22);
-  background: linear-gradient(
-    135deg,
-    #6478f8 0%,
-    #3a55e0 45%,
-    #3a55e0 100%
-  );
+  box-shadow: 0 4px 10px rgba(16, 24, 40, 0.16);
+  background: var(--primary-light);
 }
 
 /* Active */
 .action-btn.add-section-btn:active {
   transform: scale(0.97);
-  box-shadow:
-    0 2px 6px rgba(79, 70, 229, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  box-shadow: var(--shadow-sm);
 }
 
 /* Focus visible */
 .action-btn.add-section-btn:focus-visible {
-  outline: none;
-  box-shadow:
-    0 0 0 3px rgba(99, 102, 241, 0.4),
-    0 4px 12px rgba(79, 70, 229, 0.25);
+  outline: 3px solid rgba(255, 255, 255, 0.72);
+  outline-offset: 2px;
 }
 
 /* Icono dentro del botón */

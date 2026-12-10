@@ -11,17 +11,12 @@
   align-items: center;
   justify-content: center;
   border-radius: clamp(10px, 2.5vw, 14px);
-  background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.08), transparent 42%),
-    linear-gradient(135deg, #157fe6, #4860d8 82%);
-  color: #fbfafa;
+  background: var(--primary-dark);
+  color: #fff;
   font-weight: 600;
   font-size: clamp(13px, 3.2vw, 16px);
   letter-spacing: 0.8px;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    inset 0 -1px 0 rgba(20, 45, 148, 0.18),
-    0 clamp(6px, 1.5vw, 8px) clamp(14px, 3.5vw, 18px) rgba(37, 63, 158, 0.16);
+  box-shadow: var(--shadow-sm);
   padding: clamp(4px, 1vw, 6px) clamp(8px, 2vw, 12px);
   box-sizing: border-box;
 }
@@ -151,65 +146,66 @@
 ========================= */
 /* Espaciado entre filas más compacto */
 table {
-width: 100%;
+  width: 100%;
   margin: clamp(3px, 0.8vw, 5px) 0;
-  border-collapse: separate;
-  border-spacing: 0 clamp(1px, 0.2vw, 2px);
-  font-size: clamp(11px, 2.8vw, 13px);
-  /* En móviles, permitir scroll horizontal */
+  border-collapse: collapse;
+  border-spacing: 0;
+  font-size: 13px;
   min-width: 100%;
 }
 
-/* Contenedor de tabla con scroll horizontal */
-.table-wrapper {
+.table-scroll-region {
   width: 100%;
+  min-width: 0;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 
-/* Encabezados también más finos */
+.table-scroll-region:focus-visible {
+  outline: 2px solid var(--primary-light);
+  outline-offset: 3px;
+  border-radius: var(--radius-md);
+}
+
+.table-scroll-region > table {
+  width: 100%;
+  min-width: 0;
+}
+
 th {
-  background: #b6c9ee;
-  padding: clamp(3px, 0.8vw, 5px) clamp(2px, 0.5vw, 4px);
+  background: var(--surface-muted);
+  padding: 10px 12px;
   font-weight: 600;
-  color: #2c3572;
-  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-light);
   text-align: center;
-  font-size: clamp(9px, 2.2vw, 12px);
+  font-size: 12px;
   letter-spacing: 0.03em;
   white-space: nowrap;
   line-height: 1.2;
+  height: 40px;
 }
 
 td {
-  background: #faf9f9;
-  padding: clamp(2px, 0.5vw, 4px) clamp(3px, 0.8vw, 4px);
+  background: var(--surface);
+  padding: 6px 10px;
   text-align: center;
   vertical-align: middle;
-  line-height: 1.2;
+  line-height: 1.35;
+  height: 48px;
+  border-bottom: 1px solid var(--border-light);
 }
 
-/* Ancho adaptable para columna de acciones */
 th:last-child,
 td:last-child {
-  width: clamp(50px, 14vw, 76px);
-  min-width: 50px;
-}
-
-/* Bordes redondeados en filas */
-tr td:first-child {
-  border-top-left-radius: var(--radius-sm);
-  border-bottom-left-radius: var(--radius-sm);
-}
-
-tr td:last-child {
-  border-top-right-radius: var(--radius-sm);
-  border-bottom-right-radius: var(--radius-sm);
+  width: 64px;
+  min-width: 56px;
 }
 
 tr:hover td {
-  background: #a3a3ee;
+  background: var(--surface-hover);
 }
 
 /* =========================
@@ -263,19 +259,23 @@ tr:hover td {
 .cell-input,
 .size-input {
   width: 100%;
-  background: #f9fbff;
-  border: 1px solid #487df1;
+  background: var(--surface);
+  border: 1px solid var(--border-light);
   border-radius: var(--radius-md);
-  padding: clamp(4px, 1vw, 6px) clamp(5px, 1.2vw, 8px);
-  font-size: clamp(13px, 3.2vw, 14px);
-  outline: none;
+  padding: 6px 8px;
+  font-size: 14px;
   text-align: center;
-  min-height: clamp(26px, 6.5vw, 30px);
+  min-height: 36px;
   transition:
     border-color 0.2s ease,
     box-shadow 0.2s ease;
   box-sizing: border-box;
   line-height: 1.2;
+}
+
+.cell-input[type="number"] {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 /* Evitar zoom en iOS */
 @supports (-webkit-touch-callout: none) {
@@ -288,7 +288,7 @@ tr:hover td {
 .cell-input:focus-visible,
 .size-input:focus-visible {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(63, 81, 181, 0.1);
+  box-shadow: 0 0 0 3px var(--primary-ghost);
 }
 
 /* =========================
@@ -296,19 +296,18 @@ tr:hover td {
 ========================= */
 
 td.price-inherited {
-  background: #ffe6e6;
+  background: var(--warning-light);
 }
 
 .price-input.price-inherited {
-  background: #fff1f1;
-  border-color: #ef4444;
-  color: #981b1b;
-  box-shadow: inset 0 0 0 1px rgba(239, 68, 68, 0.16);
+  background: var(--warning-light);
+  border-color: var(--warning-border);
+  color: var(--warning);
 }
 
 .price-input.price-inherited:focus-visible {
-  border-color: #dc2626;
-  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+  border-color: var(--warning);
+  box-shadow: 0 0 0 3px var(--warning-ghost);
 }
 
 /* =========================
@@ -360,8 +359,8 @@ td.price-inherited {
 ========================= */
 /* Espaciado entre filas más compacto */
 .delete-btn {
-  border: 1px solid #ff0b0b;
-  background: #fff;
+  border: 1px solid var(--border-light);
+  background: var(--surface);
   border-radius: var(--radius-md);
   /* Área táctil mínima */
   width: clamp(32px, 8vw, 36px);
@@ -373,7 +372,7 @@ td.price-inherited {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #aa7070;
+  color: var(--text-secondary);
   transition:
     background 0.2s ease,
     border-color 0.2s ease,
@@ -394,12 +393,12 @@ td.price-inherited {
 }
 
 .delete-btn:hover {
-  background: #fff1f1;
-  border-color: #ff4444;
+  background: var(--danger-light);
+  border-color: var(--danger);
 }
 
 .delete-btn:active {
-  background: #ffe0e0;
+  background: var(--danger-light);
   transform: scale(0.95);
 }
 
@@ -415,6 +414,39 @@ td.price-inherited {
   margin: clamp(8px, 2vw, 12px) 0;
 }
 
+.totals-row-collapsed {
+  min-height: 0;
+  margin: 4px 0;
+  gap: 6px;
+}
+
+.section-totals-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.section-totals-toggle img {
+  width: 15px;
+  height: 15px;
+  opacity: 0.75;
+}
+
+.section-totals-toggle:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-focus);
+}
+
 /* =========================
    GREEN BOX (TOTALES)
 ========================= */
@@ -427,16 +459,14 @@ td.price-inherited {
   align-items: center;
   justify-content: space-between;
   gap: clamp(6px, 1.5vw, 10px);
-  background: linear-gradient(180deg, #f7f8fb, #eceef5);
-  border: 2px solid #304ee8;
-  border-radius: clamp(10px, 2.5vw, 13px);
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
   padding: clamp(8px, 2vw, 10px) clamp(10px, 2.5vw, 14px);
   font-size: clamp(13px, 3.2vw, 15px);
   font-weight: 700;
-  color: #1f2757;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    0 clamp(3px, 0.8vw, 4px) clamp(8px, 2vw, 10px) rgba(35, 61, 160, 0.12);
+  color: var(--text-dark);
+  box-shadow: var(--shadow-sm);
   box-sizing: border-box;
 }
 
@@ -452,11 +482,12 @@ td.price-inherited {
 }
 
 .green-box span:last-child {
-  font-size: clamp(20px, 6vw, 31px);
+  font-size: clamp(16px, 4vw, 21px);
   font-weight: 800;
-  color: #0d1b6b;
+  color: var(--text-dark);
   line-height: 1;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .adjustment-box {
@@ -464,27 +495,27 @@ td.price-inherited {
 }
 
 .extra-box {
-  border-color: #2563eb;
-  background: linear-gradient(180deg, #f8fbff, #eaf1ff);
+  border-color: var(--border-light);
+  background: var(--surface-muted);
 }
 
 .advance-box {
-  border-color: #2563eb;
+  border-color: var(--border-light);
 }
 
 .balance-box {
-  border-color: #16a34a;
-  background: linear-gradient(180deg, #f7fff9, #e8f8ee);
+  border-color: var(--success-border);
+  background: var(--success-light);
 }
 
 .total-input {
   width: min(46%, 170px);
   min-width: 96px;
   min-height: clamp(30px, 7.5vw, 36px);
-  border: 1px solid #487df1;
+  border: 1px solid var(--border-light);
   border-radius: var(--radius-md);
-  background: #f9fbff;
-  color: #0d1b6b;
+  background: var(--surface);
+  color: var(--text-dark);
   font-size: clamp(18px, 5vw, 27px);
   font-weight: 800;
   line-height: 1;
@@ -494,8 +525,24 @@ td.price-inherited {
 }
 
 .total-input:focus-visible {
-  outline: 3px solid rgba(63, 81, 181, 0.18);
+  outline: 3px solid var(--primary-ghost);
   outline-offset: 2px;
+}
+
+.grand-total-row .green-box {
+  background: var(--surface-muted);
+  border-color: var(--border-light);
+  box-shadow: none;
+}
+
+.grand-total-row .grand-total-primary {
+  background: var(--surface-primary);
+  border-color: var(--border-primary);
+}
+
+.grand-total-row .grand-total-primary span:last-child {
+  color: var(--primary-dark);
+  font-size: clamp(20px, 4.8vw, 26px);
 }
 
 /* =========================
@@ -553,8 +600,8 @@ td.price-inherited {
   }
 
   th {
-    padding: clamp(4px, 1vw, 6px) clamp(2px, 0.5vw, 3px);
-    font-size: clamp(8px, 2vw, 10px);
+    padding: 9px 10px;
+    font-size: 12px;
   }
 
   td {
@@ -563,15 +610,15 @@ td.price-inherited {
 
   th:last-child,
   td:last-child {
-    width: clamp(44px, 12vw, 60px);
-    min-width: 44px;
+    width: 56px;
+    min-width: 52px;
   }
 
   .cell-input,
   .size-input {
-    padding: clamp(5px, 1.2vw, 7px) clamp(4px, 1vw, 6px);
-    font-size: clamp(12px, 3vw, 14px);
-    min-height: clamp(28px, 7vw, 32px);
+    padding: 6px 8px;
+    font-size: 14px;
+    min-height: 36px;
   }
 
   .delete-btn {
@@ -653,48 +700,55 @@ td.price-inherited {
   }
 
   table {
-    font-size: clamp(9px, 2.2vw, 11px);
+    font-size: 12px;
+    table-layout: fixed;
   }
 
-  th {
-    font-size: clamp(7px, 1.8vw, 9px);
-    padding: 3px 1px;
+  .table-scroll-region table th {
+    font-size: 12px;
+    height: 32px;
+    padding: 4px 3px;
+    line-height: 1.15;
   }
 
-  td {
-    padding: 2px 1px;
+  .table-scroll-region table td {
+    height: 34px;
+    padding: 2px 3px;
   }
 
   th:last-child,
   td:last-child {
-    width: clamp(40px, 11vw, 50px);
-    min-width: 40px;
+    width: 64px;
+    min-width: 64px;
   }
 
-  .cell-input,
-  .size-input {
-    min-height: clamp(26px, 6.5vw, 30px);
+  .table-scroll-region table .cell-input,
+  .table-scroll-region table .size-input {
+    min-height: 28px;
+    font-size: 13px;
+    padding: 3px 4px;
+    border-radius: 6px;
   }
 
   /* Forzar 16px en inputs para evitar zoom en iOS */
   @supports (-webkit-touch-callout: none) {
-    .cell-input,
-    .size-input {
+    .table-scroll-region table .cell-input,
+    .table-scroll-region table .size-input {
       font-size: 16px;
     }
   }
 
-  .delete-btn {
-    width: 30px;
-    height: 28px;
-    min-width: 30px;
-    min-height: 28px;
+  .table-scroll-region table .delete-btn {
+    width: 28px;
+    height: 26px;
+    min-width: 28px;
+    min-height: 26px;
   }
 
-  .delete-btn img,
-  .delete-btn svg {
-    width: 13px;
-    height: 13px;
+  .table-scroll-region table .delete-btn img,
+  .table-scroll-region table .delete-btn svg {
+    width: 12px;
+    height: 12px;
   }
 
   .green-box {
