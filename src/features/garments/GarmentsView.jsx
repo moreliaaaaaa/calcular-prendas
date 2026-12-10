@@ -6,7 +6,7 @@ import { calcSection, effectivePrice, formatCurrency, formatNumber, inheritedPri
 import { sanitizeOperationLabels, sanitizeSectionLabels } from "@/shared/lib/store.js";
 import "@/styles/modules/tables.css";
 
-function GarmentSection({ section, onAdvance, onExtra, onChange, onDelete, onAddRow, onDeleteRow, onRename, onLabel, user }) {
+function GarmentSection({ section, onAdvance, onExtra, onChange, onDelete, onAddRow, onDeleteRow, onUndoRow, canUndoRow, onRename, onLabel, user }) {
   const [adjustmentMode, setAdjustmentMode] = useState(null);
   const [sectionTotalsVisible, setSectionTotalsVisible] = useState(true);
   const totals = calcSection(section.rows, section.advance, section.extra);
@@ -26,7 +26,7 @@ function GarmentSection({ section, onAdvance, onExtra, onChange, onDelete, onAdd
 
   return (
     <section className="size-section" data-section-id={section.id}>
-      <div className="blue-border-box section-title">
+      <div className={`blue-border-box section-title ${canUndoRow ? "has-undo-row" : ""}`}>
         <EditableText
           className="tab-button editable-title"
           value={section.label}
@@ -56,6 +56,17 @@ function GarmentSection({ section, onAdvance, onExtra, onChange, onDelete, onAdd
         >
           <img src={icon("plus")} alt="" aria-hidden="true" />
         </button>
+        {canUndoRow && (
+          <button
+            className="section-undo-btn"
+            type="button"
+            aria-label={t("uiUndo")}
+            title={t("uiUndo")}
+            onClick={() => onUndoRow(section.id)}
+          >
+            <img src={icon("return")} alt="" aria-hidden="true" />
+          </button>
+        )}
         <button className="section-add-btn" type="button" aria-label={t("uiAddRow")} title={t("uiAddRow")} onClick={() => onAddRow(section.id)}>
           <img src={icon("addition")} alt="" className="icon-add" aria-hidden="true" />
         </button>
@@ -211,6 +222,8 @@ export function GarmentsView({ active, actions, user }) {
             onDelete={actions.deleteSection}
             onAddRow={actions.addGarmentRow}
             onDeleteRow={actions.deleteGarmentRow}
+            onUndoRow={actions.undoGarmentRow}
+            canUndoRow={actions.hasUndoGarmentRow(section.id)}
             onRename={actions.renameSection}
             onLabel={actions.updateSectionLabel}
             user={user}

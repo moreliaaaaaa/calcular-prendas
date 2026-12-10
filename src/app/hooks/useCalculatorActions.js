@@ -1,4 +1,5 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import { getUiText } from "@/app/lib/auth.js";
 import { toNumber } from "@/shared/lib/calculations.js";
 import { exportOperationCsv, exportOperationPdf } from "@/shared/lib/exporters.js";
 import {
@@ -16,6 +17,8 @@ export function useCalculatorActions({
   setMenuOpen,
   user,
 }) {
+  const [undoRows, setUndoRows] = useState({});
+
   return useMemo(() => ({
     selectOperation(operationId) {
       saveState((draft) => {
@@ -34,6 +37,14 @@ export function useCalculatorActions({
       showToast("Operacion renombrada", "success");
     },
     deleteOperation(operationId) {
+      const operation = state?.operations.find((item) => item.id === operationId);
+      if (operation && state.operations.length > 1) {
+        setUndoRows((current) => {
+          const next = { ...current };
+          operation.sections.forEach((section) => delete next[section.id]);
+          return next;
+        });
+      }
       saveState((draft) => {
         if (draft.operations.length <= 1) {
           showToast("No puedes eliminar la unica operacion", "error");
@@ -103,13 +114,25 @@ export function useCalculatorActions({
       });
     },
     deleteSection(sectionId) {
+      const operation =
+        active ||
+        state?.operations.find((item) => item.id === state?.activeId) ||
+        state?.operations[0];
+      if (operation?.sections.length > 1) {
+        setUndoRows((current) => {
+          if (!current[sectionId]) return current;
+          const next = { ...current };
+          delete next[sectionId];
+          return next;
+        });
+      }
       saveState((draft) => {
-        const operation = draft.operations.find((item) => item.id === draft.activeId) || draft.operations[0];
-        if (operation.sections.length <= 1) {
+        const targetOperation = draft.operations.find((item) => item.id === draft.activeId) || draft.operations[0];
+        if (targetOperation.sections.length <= 1) {
           showToast("No puedes eliminar el unico bloque", "error");
           return;
         }
-        operation.sections = operation.sections.filter((section) => section.id !== sectionId);
+        targetOperation.sections = targetOperation.sections.filter((section) => section.id !== sectionId);
       });
     },
     addGarmentRow(sectionId) {
@@ -120,13 +143,95 @@ export function useCalculatorActions({
       });
     },
     deleteGarmentRow(sectionId, index) {
+      const operation =
+        active ||
+        state?.operations.find((item) => item.id === state?.activeId) ||
+        state?.operations[0];
+      const section = operation?.sections.find((item) => item.id === sectionId);
+      const row = section?.rows[index];
+      if (!operation || !row) return;
+
+      const deletedRow = { ...row };
+      const operationId = operation.id;
+
+      setUndoRows((current) => ({
+        ...current,
+        [sectionId]: [
+          ...(current[sectionId] || []),
+          { deletedRow, index, operationId },
+        ],
+      }));
       saveState((draft) => {
-        const operation = draft.operations.find((item) => item.id === draft.activeId) || draft.operations[0];
-        const section = operation.sections.find((item) => item.id === sectionId);
-        if (!section) return;
-        section.rows.splice(index, 1);
-        if (!section.rows.length) section.rows.push({ size: "", qty: 0, price: 0, priceManual: false });
+        const targetOperation = draft.operations.find((item) => item.id === operationId);
+        const targetSection = targetOperation?.sections.find((item) => item.id === sectionId);
+        if (!targetSection) return;
+        targetSection.rows.splice(index, 1);
+        if (!targetSection.rows.length) {
+          targetSection.rows.push({ size: "", qty: 0, price: 0, priceManual: false });
+        }
       });
+      showToast(getUiText("uiGarmentRowDeleted", user), "success");
+    },
+    hasUndoGarmentRow(sectionId) {
+      return Boolean(undoRows[sectionId]?.length);
+    },
+    undoGarmentRow(sectionId) {
+      const sectionUndoStack = undoRows[sectionId];
+      const undoEntry = sectionUndoStack?.[sectionUndoStack.length - 1];
+      if (!undoEntry) return;
+
+      const currentOperation = state?.operations.find(
+        (item) => item.id === undoEntry.operationId,
+      );
+      const currentSection = currentOperation?.sections.find(
+        (item) => item.id === sectionId,
+      );
+      if (!currentSection) {
+        setUndoRows((current) => {
+          const next = { ...current };
+          delete next[sectionId];
+          return next;
+        });
+        showToast(getUiText("uiRowRestoreError", user), "error");
+        return;
+      }
+
+      saveState((draft) => {
+        const targetOperation = draft.operations.find(
+          (item) => item.id === undoEntry.operationId,
+        );
+        const targetSection = targetOperation?.sections.find(
+          (item) => item.id === sectionId,
+        );
+        if (!targetSection) return;
+
+        if (
+          targetSection.rows.length === 1 &&
+          targetSection.rows[0].size === "" &&
+          targetSection.rows[0].qty === 0 &&
+          targetSection.rows[0].price === 0 &&
+          !targetSection.rows[0].priceManual
+        ) {
+          targetSection.rows.splice(0, 1);
+        }
+
+        targetSection.rows.splice(
+          Math.min(undoEntry.index, targetSection.rows.length),
+          0,
+          undoEntry.deletedRow,
+        );
+      });
+      setUndoRows((current) => {
+        const next = { ...current };
+        const remainingEntries = (current[sectionId] || []).slice(0, -1);
+        if (remainingEntries.length) {
+          next[sectionId] = remainingEntries;
+        } else {
+          delete next[sectionId];
+        }
+        return next;
+      });
+      showToast(getUiText("uiGarmentRowRestored", user), "success");
     },
     renameSection(sectionId, nextName = "") {
       const section = active?.sections.find((item) => item.id === sectionId);
@@ -172,5 +277,5 @@ export function useCalculatorActions({
         operation.labels[key] = value;
       });
     },
-  }), [active, saveState, showToast, state, setMenuOpen, user]);
+  }), [active, saveState, showToast, state, setMenuOpen, setUndoRows, undoRows, user]);
 }

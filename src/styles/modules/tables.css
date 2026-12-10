@@ -54,6 +54,10 @@
   word-break: break-word;
 }
 
+.section-title.has-undo-row .editable-title {
+  padding-right: clamp(112px, 29vw, 136px);
+}
+
 .editable-title.is-editing {
   background: rgba(255, 255, 255, 0.16);
   border-radius: clamp(8px, 2vw, 10px);
@@ -65,6 +69,7 @@
 
 .section-delete-btn,
 .section-add-btn,
+.section-undo-btn,
 .section-money-btn {
   position: absolute;
   top: 50%;
@@ -112,6 +117,17 @@
   right: clamp(43px, 11vw, 50px);
 }
 
+.section-undo-btn {
+  right: clamp(82px, 21vw, 94px);
+}
+
+.section-undo-btn img {
+  width: clamp(16px, 4vw, 18px);
+  height: clamp(16px, 4vw, 18px);
+  filter: brightness(0) invert(1);
+  pointer-events: none;
+}
+
 .section-money-btn.is-active {
   background: rgba(255, 255, 255, 0.22);
   box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.32);
@@ -128,6 +144,7 @@
 
 .section-delete-btn:hover,
 .section-add-btn:hover,
+.section-undo-btn:hover,
 .section-money-btn:hover {
   background: rgba(255, 255, 255, 0.25);
   opacity: 0.9;
@@ -136,6 +153,7 @@
 
 .section-delete-btn:active,
 .section-add-btn:active,
+.section-undo-btn:active,
 .section-money-btn:active {
   background: rgba(255, 255, 255, 0.35);
   transform: translateY(-50%) scale(0.94);
@@ -560,6 +578,7 @@ td.price-inherited {
 
   .section-delete-btn,
   .section-add-btn,
+  .section-undo-btn,
   .section-money-btn {
     width: clamp(28px, 7vw, 32px);
     height: clamp(28px, 7vw, 32px);
@@ -583,9 +602,18 @@ td.price-inherited {
     right: clamp(40px, 10.5vw, 46px);
   }
 
+  .section-undo-btn {
+    right: clamp(76px, 20vw, 86px);
+  }
+
   .section-delete-btn img,
   .section-add-btn .icon-add,
   .section-money-btn img {
+    width: clamp(14px, 3.5vw, 16px);
+    height: clamp(14px, 3.5vw, 16px);
+  }
+
+  .section-undo-btn img {
     width: clamp(14px, 3.5vw, 16px);
     height: clamp(14px, 3.5vw, 16px);
   }
